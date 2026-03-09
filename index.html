@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>LabGenAI — AI Lab Record Generator</title>
+  <link rel="stylesheet" href="style.css"/>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10.6.1/dist/mermaid.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/FileSaver.js/2.0.5/FileSaver.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/docx@8.5.0/build/index.js"></script>
+</head>
+<body>
+<div class="bg-blob blob-1"></div>
+<div class="bg-blob blob-2"></div>
+<div class="bg-blob blob-3"></div>
+<div class="bg-blob blob-4"></div>
+
+<nav class="navbar">
+  <div class="nav-logo"><span class="logo-icon">⚗️</span><span class="logo-text">LabGen<span class="logo-ai">AI</span></span></div>
+  <div class="nav-links">
+    <button class="nav-btn active" id="navGenerator" onclick="showPage('generator')">⚡ Generator</button>
+    <button class="nav-btn" id="navDashboard" onclick="showPage('dashboard')">📁 Dashboard</button>
+  </div>
+  <button class="btn-api-key" onclick="openApiModal()">🔑 API Key</button>
+</nav>
+
+<div id="page-generator" class="page active">
+  <section class="hero">
+    <div class="hero-badge">✨ Powered by OpenRouter AI</div>
+    <h1 class="hero-title">Generate Lab Records<br/><span class="gradient-text">Instantly with AI</span></h1>
+    <p class="hero-sub">Fill details, select sections, and let AI write your complete lab record.</p>
+  </section>
+  <div class="main-container">
+
+    <div class="card step-card">
+      <div class="step-header-row">
+        <div class="step-badge">01</div>
+        <div><h2 class="step-title">Upload Lab Format <span class="optional-tag">Optional</span></h2><p class="step-desc">Upload your college lab format file.</p></div>
+      </div>
+      <div class="upload-zone" id="uploadZone" onclick="document.getElementById('formatFile').click()">
+        <div class="upload-icon">📄</div>
+        <p class="upload-text">Click or drop your lab format here</p>
+        <p class="upload-sub">Supports .docx and .pdf files</p>
+        <input type="file" id="formatFile" accept=".pdf,.docx" style="display:none" onchange="handleFormatUpload(event)"/>
+      </div>
+      <div id="formatStatus" class="format-status hidden"></div>
+    </div>
+
+    <div class="card step-card">
+      <div class="step-header-row">
+        <div class="step-badge">02</div>
+        <div><h2 class="step-title">Institution &amp; Experiment Details</h2><p class="step-desc">Fill in your details carefully.</p></div>
+      </div>
+      <div class="form-grid">
+        <div class="form-group"><label>School / University</label><input type="text" id="school" placeholder="e.g. Anna University"/></div>
+        <div class="form-group"><label>Campus</label><input type="text" id="campus" placeholder="e.g. Main Campus"/></div>
+        <div class="form-group"><label>Academic Year</label><input type="text" id="academicYear" placeholder="e.g. 2024-25"/></div>
+        <div class="form-group"><label>Subject Name</label><input type="text" id="subjectName" placeholder="e.g. Python Programming Lab"/></div>
+        <div class="form-group"><label>Subject Code</label><input type="text" id="subjectCode" placeholder="e.g. CS3391"/></div>
+        <div class="form-group">
+          <label>Semester</label>
+          <select id="semester">
+            <option value="">Select Semester</option>
+            <option>1st Semester</option><option>2nd Semester</option><option>3rd Semester</option><option>4th Semester</option>
+            <option>5th Semester</option><option>6th Semester</option><option>7th Semester</option><option>8th Semester</option>
+          </select>
+        </div>
+        <div class="form-group"><label>Program</label><input type="text" id="program" placeholder="e.g. B.E. / B.Tech"/></div>
+        <div class="form-group"><label>Branch</label><input type="text" id="branch" placeholder="e.g. Computer Science"/></div>
+        <div class="form-group"><label>Specialization</label><input type="text" id="specialization" placeholder="e.g. AI &amp; ML"/></div>
+        <div class="form-group"><label>Date</label><input type="date" id="expDate"/></div>
+        <div class="form-group full-width"><label>Experiment Name</label><input type="text" id="expName" placeholder="e.g. Experiment No: 3"/></div>
+        <div class="form-group full-width"><label>Experiment Topic ⭐</label><input type="text" id="expTopic" placeholder="e.g. Stack implementation using Python list with push, pop, peek operations"/></div>
+        <div class="form-group full-width"><label>Aim / Objective</label><textarea id="expAim" rows="2" placeholder="e.g. To implement stack data structure using Python list and perform push, pop, and peek operations..."></textarea></div>
+      </div>
+    </div>
+
+    <div class="card step-card">
+      <div class="step-header-row">
+        <div class="step-badge">03</div>
+        <div><h2 class="step-title">Programming Language</h2><p class="step-desc">AI generates code in selected language.</p></div>
+      </div>
+      <div class="lang-grid">
+        <button class="lang-btn active" data-lang="C" onclick="selectLang(this)"><span>🔵</span> C</button>
+        <button class="lang-btn" data-lang="C++" onclick="selectLang(this)"><span>🟣</span> C++</button>
+        <button class="lang-btn" data-lang="Java" onclick="selectLang(this)"><span>🟠</span> Java</button>
+        <button class="lang-btn" data-lang="Python" onclick="selectLang(this)"><span>🟡</span> Python</button>
+        <button class="lang-btn" data-lang="JavaScript" onclick="selectLang(this)"><span>🟢</span> JavaScript</button>
+      </div>
+    </div>
+
+    <div class="card step-card">
+      <div class="step-header-row">
+        <div class="step-badge">04</div>
+        <div><h2 class="step-title">Select Sections to Generate</h2><p class="step-desc">Choose sections for your lab record.</p></div>
+      </div>
+      <div class="section-grid">
+        <label class="section-check"><input type="checkbox" value="algorithm" checked/><span class="check-label">📋 Algorithm / Pseudo Code</span></label>
+        <label class="section-check"><input type="checkbox" value="flowchart" checked/><span class="check-label">🔀 Flowchart</span></label>
+        <label class="section-check"><input type="checkbox" value="diagram"/><span class="check-label">🗂️ System Diagram</span></label>
+        <label class="section-check"><input type="checkbox" value="code" checked/><span class="check-label">💻 Program Code</span></label>
+        <label class="section-check"><input type="checkbox" value="error"/><span class="check-label">⚠️ Compilation Error</span></label>
+        <label class="section-check"><input type="checkbox" value="output" checked/><span class="check-label">📤 Program Output</span></label>
+        <label class="section-check"><input type="checkbox" value="viva" checked/><span class="check-label">🎓 Viva Questions</span></label>
+        <label class="section-check"><input type="checkbox" value="conclusion" checked/><span class="check-label">✅ Conclusion</span></label>
+      </div>
+    </div>
+
+    <div class="card step-card" id="stepApiKey">
+      <div class="step-header-row">
+        <div class="step-badge">05</div>
+        <div><h2 class="step-title">OpenRouter API Key</h2><p class="step-desc">Enter once — saved permanently in your browser.</p></div>
+      </div>
+      <div class="api-key-row">
+        <input type="password" id="apiKeyInline" placeholder="sk-or-v1-xxxxxxxxxxxxxxxx"/>
+        <button class="btn-save-key" onclick="saveApiKey()">🔐 Save Key</button>
+      </div>
+      <div class="api-key-footer">
+        <p class="api-note">🌐 Get FREE key at <a href="https://openrouter.ai/keys" target="_blank">openrouter.ai/keys</a></p>
+        <button class="btn-clear-key" onclick="clearApiKey()">🗑️ Clear key</button>
+      </div>
+      <div id="apiKeyStatus" class="api-status"></div>
+    </div>
+
+    <div class="generate-zone">
+      <button class="btn-generate" onclick="generateLabRecord()">
+        <span class="gen-icon">⚡</span><span>Generate Lab Record</span>
+      </button>
+    </div>
+
+    <div id="loadingSection" class="loading-section hidden">
+      <div class="loading-inner">
+        <div class="spinner"></div>
+        <p class="loading-text" id="loadingText">Starting AI...</p>
+        <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+        <p id="loadingSubText" class="loading-sub"></p>
+      </div>
+    </div>
+
+    <div id="previewSection" class="preview-section hidden">
+      <div class="card">
+        <div class="preview-header">
+          <h2>📄 Preview &amp; Edit</h2>
+          <button class="btn-download" id="downloadBtn" onclick="downloadDocument()">⬇️ Download .docx</button>
+        </div>
+        <div class="preview-tabs" id="previewTabs"></div>
+        <div id="previewContent" class="preview-content-area"></div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<div id="page-dashboard" class="page hidden">
+  <div class="main-container">
+    <div class="dash-hero"><h1>📁 My Lab Records</h1><p>All previously generated lab records stored in your browser.</p></div>
+    <div id="dashboardGrid" class="dashboard-grid"></div>
+    <div id="dashEmpty" class="dash-empty hidden">
+      <div class="empty-icon">📭</div>
+      <p>No records yet. Generate your first lab record!</p>
+      <button class="btn-goto-gen" onclick="showPage('generator')">Go to Generator →</button>
+    </div>
+  </div>
+</div>
+
+<div id="apiModal" class="modal-overlay hidden" onclick="closeApiModal(event)">
+  <div class="modal-box">
+    <button class="modal-close" onclick="closeApiModal()">✕</button>
+    <h2>🔑 OpenRouter API Key</h2>
+    <p>Stored only in your browser. Never shared.</p>
+    <input type="password" id="apiKeyModal" placeholder="sk-or-v1-xxxxxxxxxxxxxxxx"/>
+    <button class="btn-save-key" style="margin-top:12px;width:100%" onclick="saveApiKeyModal()">Save Key</button>
+    <div id="apiModalStatus" class="api-status" style="margin-top:8px"></div>
+    <p class="api-note" style="margin-top:12px">Get free key at <a href="https://openrouter.ai/keys" target="_blank">openrouter.ai/keys</a></p>
+  </div>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
